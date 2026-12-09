@@ -107,10 +107,14 @@ function normalizeDocument(raw: unknown): CVDocument {
   const id = item.id ?? item.cvDocumentId;
   const name =
     (typeof item.name === "string" && item.name) ||
+    (typeof item.originalFileName === "string" && item.originalFileName) ||
     (typeof item.fileName === "string" && item.fileName) ||
     "CV Document";
 
-  const fileName = typeof item.fileName === "string" ? item.fileName : "";
+  const fileName =
+    (typeof item.originalFileName === "string" && item.originalFileName) ||
+    (typeof item.fileName === "string" && item.fileName) ||
+    "";
 
   const version =
     (typeof item.version === "string" && item.version) ||

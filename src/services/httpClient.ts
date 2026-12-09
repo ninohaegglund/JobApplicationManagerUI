@@ -54,8 +54,9 @@ export async function apiRequest<T>(
 ): Promise<T> {
   const { body, requiresAuth = false, headers, ...restOptions } = options;
 
+  const isFormData = typeof FormData !== "undefined" && body instanceof FormData;
   const requestHeaders: Record<string, string> = {
-    "Content-Type": "application/json",
+    ...(!isFormData ? { "Content-Type": "application/json" } : {}),
     ...(headers as Record<string, string> | undefined),
   };
 
@@ -73,7 +74,12 @@ export async function apiRequest<T>(
   const response = await fetch(`${baseUrl}${endpoint}`, {
     ...restOptions,
     headers: requestHeaders,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
+    body:
+      body === undefined
+        ? undefined
+        : isFormData
+          ? (body as FormData)
+          : JSON.stringify(body),
   });
 
   const isJson = response.headers.get("content-type")?.includes("application/json");

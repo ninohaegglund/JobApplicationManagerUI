@@ -8,6 +8,7 @@ import {
 } from "../../services/jobApplicationService";
 import { ApiError } from "../../services/httpClient";
 import type { JobApplication } from "../../types/jobApplications";
+import { JobMatchPrep } from "./JobMatchPrep";
 
 const MAX_NOTES_LENGTH = 2000;
 
@@ -113,6 +114,15 @@ export function ApplicationDetails() {
         <p className="text-muted-foreground">
           Review the details for this job application.
         </p>
+        {application && (
+          <Link
+            to={"/applications/" + application.id + "/edit"}
+            className="mt-3 inline-flex items-center gap-2 rounded-lg border border-border bg-white px-3 py-2 text-sm font-medium hover:bg-[#fafafa]"
+          >
+            <Pencil className="h-4 w-4" />
+            Edit application
+          </Link>
+        )}
       </div>
 
       {isLoading && (
@@ -146,7 +156,28 @@ export function ApplicationDetails() {
               <p className="text-sm text-muted-foreground">Application id</p>
               <p className="mt-1">{String(application.id)}</p>
             </div>
+            {application.location && (
+              <div>
+                <p className="text-sm text-muted-foreground">Location</p>
+                <p className="mt-1">{application.location}</p>
+              </div>
+            )}
           </div>
+
+          <section className="space-y-2" aria-labelledby="job-description-heading">
+            <h2 id="job-description-heading" className="text-[17px] font-medium">Job description</h2>
+            {application.description?.trim() ? (
+              <p className="max-h-80 overflow-auto whitespace-pre-wrap rounded-lg border border-border bg-[#fafafa] px-3 py-3 text-[15px] leading-6 text-slate-700">
+                {application.description}
+              </p>
+            ) : (
+              <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-3 text-sm text-amber-900">
+                No job description saved yet. Add one with <Link to={"/applications/" + application.id + "/edit"} className="font-semibold underline">Edit application</Link> to enable Match &amp; Prep.
+              </p>
+            )}
+          </section>
+
+          <JobMatchPrep applicationId={application.id} />
 
           <section className="space-y-3" aria-labelledby="application-notes-heading">
             <div className="flex items-center justify-between gap-3">

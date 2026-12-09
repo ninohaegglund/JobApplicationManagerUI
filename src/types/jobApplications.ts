@@ -12,7 +12,14 @@ export interface CreateJobApplicationRequest {
   roleTitle: string;
   status: ApplicationStatus;
   applicationQuality: ApplicationQuality;
-  notes: string;
+  notes: string | null;
+  externalJobId?: string | null;
+  sourceUrl?: string | null;
+  applicationUrl?: string | null;
+  description?: string | null;
+  location?: string | null;
+  publishedAt?: string | null;
+  applicationDeadline?: string | null;
 }
 
 export interface UpdateApplicationStatusRequest {
@@ -31,6 +38,13 @@ export interface JobApplication {
   status: ApplicationStatus;
   applicationQuality: ApplicationQuality;
   notes: string | null;
+  externalJobId?: string | null;
+  sourceUrl?: string | null;
+  applicationUrl?: string | null;
+  description?: string | null;
+  location?: string | null;
+  publishedAt?: string | null;
+  applicationDeadline?: string | null;
   createdAt: string;
   updatedAt: string;
 }

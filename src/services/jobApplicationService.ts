@@ -74,6 +74,21 @@ export async function createApplication(
   );
 }
 
+export async function updateApplication(
+  id: string | number,
+  payload: CreateJobApplicationRequest
+): Promise<void> {
+  await apiRequest<unknown>(
+    JOB_APPLICATION_API_BASE_URL,
+    "/api/JobApplications/" + id,
+    {
+      method: "PUT",
+      body: payload,
+      requiresAuth: true,
+    }
+  );
+}
+
 export async function getAllApplications(search?: string): Promise<JobApplication[]> {
   const trimmedSearch = search?.trim();
   const endpoint = trimmedSearch
