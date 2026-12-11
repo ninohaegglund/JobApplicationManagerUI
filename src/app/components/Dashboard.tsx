@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
-import { Plus, UserCircle, TrendingUp } from "lucide-react";
+import { LoaderCircle, Plus, RefreshCw, UserCircle, TrendingUp } from "lucide-react";
 import { ApiError } from "../../services/httpClient";
+import { getDashboardInsights } from "../../services/dashboardInsightsService";
 import { getUpcomingCalendarEvents } from "../../services/calendarEventsService";
 import { getAllApplications } from "../../services/jobApplicationService";
 import { useLanguage } from "../../context/LanguageContext";
@@ -10,6 +11,7 @@ import type {
   CalendarEventTypeLabel,
 } from "../../types/calendarEvents";
 import { ApplicationQuality, type JobApplication } from "../../types/jobApplications";
+import type { DashboardInsightsResponse } from "../../types/dashboardInsights";
 
 const MS_PER_WEEK = 7 * 24 * 60 * 60 * 1000;
 
@@ -251,6 +253,34 @@ export function Dashboard() {
   const [isUpcomingLoading, setIsUpcomingLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [upcomingError, setUpcomingError] = useState<string | null>(null);
+  const [insights, setInsights] = useState<DashboardInsightsResponse | null>(null);
+  const [isInsightsLoading, setIsInsightsLoading] = useState(false);
+  const [insightsError, setInsightsError] = useState<string | null>(null);
+  const insightsController = useRef<AbortController | null>(null);
+
+  const loadInsights = useCallback(async (refresh = false) => {
+    insightsController.current?.abort();
+    const controller = new AbortController();
+    insightsController.current = controller;
+    setIsInsightsLoading(true);
+    setInsightsError(null);
+
+    try {
+      const response = await getDashboardInsights({ refresh, signal: controller.signal });
+      if (!controller.signal.aborted) setInsights(response);
+    } catch (err) {
+      if (!controller.signal.aborted) {
+        setInsightsError(err instanceof ApiError ? err.message : "Unable to load job search insights.");
+      }
+    } finally {
+      if (!controller.signal.aborted) setIsInsightsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadInsights();
+    return () => insightsController.current?.abort();
+  }, [loadInsights]);
 
   useEffect(() => {
     let isMounted = true;
@@ -493,6 +523,67 @@ export function Dashboard() {
           </div>
         ))}
       </div>
+
+      <section className="rounded-lg border border-border bg-white p-6" aria-labelledby="insights-heading">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <div className="mb-2 flex flex-wrap items-center gap-2">
+              <h2 id="insights-heading" className="text-[19px] font-medium">Job Search Insights</h2>
+              {insights && (
+                <span className={`rounded-full border px-2.5 py-1 text-xs font-medium ${
+                  insights.isAiGenerated
+                    ? "border-violet-200 bg-violet-50 text-violet-700"
+                    : "border-slate-200 bg-slate-50 text-slate-600"
+                }`}>
+                  {insights.isAiGenerated ? "AI Coach" : "Quick Tips"}
+                </span>
+              )}
+            </div>
+            {insights ? (
+              <p className="max-w-[72ch] text-[15px] leading-6 text-muted-foreground">
+                {insights.pipelineSummary}
+              </p>
+            ) : (
+              <p className="max-w-[72ch] text-[15px] leading-6 text-muted-foreground">
+                Personalized guidance based on your application pipeline and skills.
+              </p>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => void loadInsights(true)}
+            disabled={isInsightsLoading}
+            className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-border bg-white px-3 py-2 text-sm font-medium hover:bg-[#fafafa] disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {isInsightsLoading ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+            {isInsightsLoading ? "Loading insights..." : "Refresh Insights"}
+          </button>
+        </div>
+
+        {insightsError && (
+          <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+            {insightsError}
+          </div>
+        )}
+
+        {isInsightsLoading && !insights && (
+          <div className="mt-4 text-sm text-muted-foreground" aria-live="polite">Preparing your insights...</div>
+        )}
+
+        {insights && (
+          <div className="mt-5 grid gap-3 md:grid-cols-3">
+            {insights.insights.map((insight, index) => (
+              <article key={`${insight.category}-${index}`} className="rounded-lg border border-border bg-[#fcfcfd] p-4">
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  {insight.category}
+                </p>
+                <h3 className="mb-2 text-sm font-semibold text-foreground">{insight.title}</h3>
+                <p className="text-sm leading-6 text-muted-foreground">{insight.advice}</p>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
 
       {isLoading && (
         <div className="rounded-lg border border-border bg-white px-4 py-3 text-sm text-muted-foreground">

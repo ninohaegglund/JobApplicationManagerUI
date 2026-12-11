@@ -38,6 +38,10 @@ export async function searchJobTech(
     params.set("remote", String(request.remote));
   }
 
+  if (request.excludeSenior) {
+    params.set("excludeSenior", "true");
+  }
+
   if (request.sort) {
     params.set("sort", request.sort);
   }

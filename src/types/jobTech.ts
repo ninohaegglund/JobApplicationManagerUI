@@ -8,6 +8,7 @@ export interface JobTechSearchRequest {
   excludedKeywords?: string[];
   employmentType?: JobTechEmploymentType;
   remote?: boolean;
+  excludeSenior?: boolean;
   sort?: string;
   publishedAfter?: string;
   offset?: number;

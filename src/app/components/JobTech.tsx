@@ -47,6 +47,7 @@ interface SearchFormState {
   employmentType: "all" | JobTechEmploymentType;
   remote: boolean;
   excludedKeywords: string;
+  excludeSenior?: boolean;
 }
 
 interface JobTechPreset {
@@ -151,6 +152,34 @@ const PRESETS: JobTechPreset[] = [
       excludedKeywords: "",
     },
   },
+    {
+    id: "broad-dev",
+    label: "Alla utvecklarroller (Bred)",
+    description: "Bred sökning på svenska och engelska utvecklarroller",
+    form: {
+      q: "utvecklare OR developer OR programmerare OR software",
+      roles: "systemutvecklare, fullstackutvecklare, webbutvecklare, mjukvaruutvecklare, .NET-utvecklare, software developer",
+      keywords: "C#, .NET, ASP.NET, React, TypeScript, JavaScript, SQL, API, Git, junior",
+      locations: ["Uppsala", "Stockholm"],
+      employmentType: "all",
+      remote: false,
+      excludedKeywords: "",
+    },
+  },
+  {
+    id: "broad-it-junior",
+    label: "Junior IT & Tech (Bred)",
+    description: "Ingångsroller inom IT, support, drift och system",
+    form: {
+      q: "IT",
+      roles: "junior, nyexaminerad, supporttekniker, IT-tekniker, applikationssupport, testare",
+      keywords: "C#, SQL, Windows, Microsoft 365, felsökning, API, systemförvaltning, support",
+      locations: ["Uppsala", "Stockholm"],
+      employmentType: "all",
+      remote: false,
+      excludedKeywords: "",
+    },
+  },
 ];
 
 function splitValues(value: string): string[] {
@@ -169,6 +198,7 @@ function toSearchRequest(form: SearchFormState, offset: number): JobTechSearchRe
     excludedKeywords: splitValues(form.excludedKeywords),
     employmentType: form.employmentType === "all" ? undefined : form.employmentType,
     remote: form.remote ? true : undefined,
+    excludeSenior: form.excludeSenior,
     sort: "pubdate-desc",
     offset,
     limit: PAGE_SIZE,
@@ -265,7 +295,11 @@ function JobCard({ job, isSaved, isSaving, onSave }: JobCardProps) {
               {job.matchReasons.map((reason, index) => (
                 <span
                   key={`${job.id}-reason-${index}`}
-                  className="rounded-full border border-[#d9e7f1] bg-[#f5f9fc] px-3 py-1 text-xs text-[#456277]"
+                  className={`rounded-full border px-3 py-1 text-xs ${
+                    reason === "Kräver längre erfarenhet" || reason === "Senior-nivå"
+                      ? "border-amber-200 bg-amber-50 text-amber-800"
+                      : "border-[#d9e7f1] bg-[#f5f9fc] text-[#456277]"
+                  }`}
                 >
                   {reason}
                 </span>
@@ -737,6 +771,17 @@ export function JobTech() {
                 }}
               />
               Visa endast distansjobb
+            </label>
+
+            <label className="flex items-center gap-2 text-sm text-[#4c6173]">
+              <Checkbox
+                checked={form.excludeSenior === true}
+                onCheckedChange={(checked) => {
+                  setActivePresetId(null);
+                  setForm((current) => ({ ...current, excludeSenior: checked === true }));
+                }}
+              />
+              Dölj seniorroller
             </label>
 
             <Button type="submit" disabled={isLoading || !isAuthenticated}>

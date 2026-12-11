@@ -117,7 +117,7 @@ export function Root() {
   }
 
   return (
-    <div className="flex h-screen bg-[#f3f6fa]">
+    <div className="flex h-screen overflow-hidden bg-[#f3f6fa]">
       {/* Sidebar */}
       <aside className="w-64 bg-[#1b2734] border-r border-[#2a3948] text-[#d8e4ef] flex flex-col">
         <div className="h-16 flex items-center px-6 border-b border-[#2a3948]">
@@ -234,7 +234,7 @@ export function Root() {
         </header>
 
         {/* Page content */}
-        <main className="flex-1 overflow-auto">
+        <main className="min-h-0 flex-1 overflow-y-auto">
           <Outlet />
         </main>
       </div>
