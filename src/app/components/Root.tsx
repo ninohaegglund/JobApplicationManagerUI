@@ -117,7 +117,7 @@ export function Root() {
   }
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#f3f6fa]">
+    <div className="fixed inset-0 flex overflow-hidden bg-[#f3f6fa]">
       {/* Sidebar */}
       <aside className="w-64 bg-[#1b2734] border-r border-[#2a3948] text-[#d8e4ef] flex flex-col">
         <div className="h-16 flex items-center px-6 border-b border-[#2a3948]">
@@ -173,9 +173,9 @@ export function Root() {
       </aside>
 
       {/* Main content */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="min-h-0 flex-1 flex flex-col min-w-0">
         {/* Header */}
-        <header className="h-16 bg-white border-b border-[#dde4ec] flex items-center justify-between px-8">
+        <header className="h-16 shrink-0 bg-white border-b border-[#dde4ec] flex items-center justify-between px-8">
           <div className="flex items-center gap-2 text-sm">
             <span className="text-[#7d8e9f] font-medium">JobTracker</span>
             <ChevronRight className="w-4 h-4 text-[#9fb0bf]" />
